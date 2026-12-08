@@ -27,3 +27,7 @@ typer>=0.9.0
 groq==1.4.0
 httpx==0.28.1
 google-generativeai>=0.8.0
+supabase
+langchain
+langchain-groq
+openpyxl
