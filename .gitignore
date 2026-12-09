@@ -95,3 +95,8 @@ frontend/node_modules/.cache/default-development/3.pack
 .emergent/
 add-env-interactive.ps1
 add-env-vars.ps1
+
+# Deployment temp scripts (contain secrets)
+vercel_*.ps1
+git_push.ps1
+last_deploy_id.txt
