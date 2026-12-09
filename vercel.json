@@ -1,9 +1,13 @@
 {
   "version": 2,
-  "buildCommand": "cd frontend && npm install && npm run build",
-  "outputDirectory": "frontend/build",
-  "installCommand": "echo 'skip root install'",
   "builds": [
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "build"
+      }
+    },
     {
       "src": "api/index.py",
       "use": "@vercel/python",
@@ -16,22 +20,25 @@
       "use": "@vercel/python"
     }
   ],
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/submit-exam",
-      "destination": "/api/submit-exam.py"
+      "src": "/api/submit-exam",
+      "dest": "/api/submit-exam.py"
     },
     {
-      "source": "/api/student/exam/submit",
-      "destination": "/api/submit-exam.py"
+      "src": "/api/student/exam/submit",
+      "dest": "/api/submit-exam.py"
     },
     {
-      "source": "/api/:path*",
-      "destination": "/api/index.py"
+      "src": "/api/(.*)",
+      "dest": "/api/index.py"
     },
     {
-      "source": "/:path*",
-      "destination": "/index.html"
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
