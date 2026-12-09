@@ -12,26 +12,33 @@ from fastapi.responses import JSONResponse
 backend_dir = Path(__file__).parent.parent / "backend"
 sys.path.insert(0, str(backend_dir))
 
-# Set production environment flag
 os.environ["VERCEL"] = "1"
 
-_import_error = None
+# Always define app at top level (required by Vercel static analysis)
+app = FastAPI()
 
-try:
-    from server import app as _server_app
+def _load_server():
+    try:
+        from server import app as server_app
+        return server_app, None
+    except Exception as e:
+        return None, {
+            "error": "Failed to import backend server",
+            "exception": str(e),
+            "traceback": traceback.format_exc(),
+            "backend_dir": str(backend_dir),
+            "backend_exists": backend_dir.exists(),
+            "backend_files": [f.name for f in backend_dir.iterdir()] if backend_dir.exists() else []
+        }
+
+_server_app, _import_error = _load_server()
+
+if _server_app is not None:
+    # Use the real server app
     app = _server_app
-except Exception as e:
-    _import_error = {
-        "error": "Failed to import backend server",
-        "exception": str(e),
-        "traceback": traceback.format_exc(),
-        "backend_dir": str(backend_dir),
-        "backend_exists": backend_dir.exists(),
-        "backend_files": [f.name for f in backend_dir.iterdir()] if backend_dir.exists() else []
-    }
-    app = FastAPI()
-
-    @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"])
+else:
+    # Fallback: return debug info
+    @app.api_route("/{path:path}", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"])
     async def debug_error(path: str):
         return JSONResponse(_import_error, status_code=500)
 
